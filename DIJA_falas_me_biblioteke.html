@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIJA - Platforma e të Mësuarit</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Arial,sans-serif;background:#f5f7ff;color:#17243b}
+header{padding:20px 8%;display:flex;justify-content:space-between;align-items:center;background:#fff;box-shadow:0 4px 25px #1e40af10;position:sticky;top:0;z-index:10}
+.logo{font-size:30px;font-weight:bold;background:linear-gradient(90deg,#2563eb,#9333ea);background-clip:text;-webkit-background-clip:text;color:transparent}
+nav{display:flex;gap:22px;flex-wrap:wrap}
+nav a{text-decoration:none;color:#475569;font-weight:bold;font-size:14px}
+.hero{min-height:520px;padding:70px 8%;display:flex;align-items:center;justify-content:space-between;gap:45px;background:radial-gradient(circle at 85% 20%,#ddd6fe,transparent 35%),radial-gradient(circle at 10% 90%,#bfdbfe,transparent 35%),linear-gradient(120deg,#eff6ff,#fff)}
+.hero-content{flex:1;max-width:570px}
+.tag{display:inline-block;background:#dbeafe;color:#2563eb;padding:10px 17px;border-radius:30px;font-size:13px;margin-bottom:22px;font-weight:bold}
+h1{font-size:52px;line-height:1.15;margin-bottom:20px}
+h1 span{background:linear-gradient(90deg,#2563eb,#9333ea);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero p,.muted{color:#64748b;line-height:1.8}
+.hero p{font-size:17px;margin-bottom:28px}
+.main-button{display:inline-block;background:linear-gradient(90deg,#2563eb,#7c3aed);color:white;text-decoration:none;padding:15px 25px;border-radius:9px;font-weight:bold}
+.hero-image{flex:1}
+.hero-image img{width:100%;max-width:510px;border-radius:25px;border:5px solid white;box-shadow:0 20px 55px #4f46e52e}
+.categories{padding:75px 8%;text-align:center}
+h2{font-size:32px;margin-bottom:14px}
+.subtitle{color:#64748b;margin-bottom:38px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:white;padding:30px 25px;border-radius:18px;text-align:left;border:1px solid #e0e7ff;box-shadow:0 8px 25px #1e40af0a}
+.card:nth-child(1){border-top:4px solid #3b82f6}.card:nth-child(2){border-top:4px solid #8b5cf6}.card:nth-child(3){border-top:4px solid #06b6d4}
+.card .icon{font-size:34px;margin-bottom:15px}.card h3{margin-bottom:10px}.card p{color:#64748b;line-height:1.7}
+.tests-section{padding:80px 8%;background:#f1f5ff}
+.tests-heading{text-align:center;margin-bottom:32px}.tests-heading p{color:#64748b;line-height:1.6}
+.filters{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:25px 0}
+input,select{padding:14px 16px;border:1px solid #cbd5e1;border-radius:10px;background:white;font-size:15px}
+#searchTest{width:min(650px,100%);display:block;margin:0 auto}
+.filters select{min-width:190px}
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.test-card{background:#fff;border:1px solid #e0e7ff;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.test-card .test-icon{font-size:30px}.test-card p{color:#64748b;line-height:1.5;font-size:14px}
+button{border:0;border-radius:9px;padding:12px 17px;background:linear-gradient(90deg,#2563eb,#7c3aed);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#64748b}button.light{background:#e2e8f0;color:#1e293b}
+.test-card button{margin-top:auto;align-self:flex-start}
+.modal{display:none;position:fixed;inset:0;background:#0f172acc;z-index:30;padding:20px;align-items:center;justify-content:center}
+.modal-content{background:white;width:min(760px,100%);max-height:90vh;overflow:auto;border-radius:18px;padding:28px}
+.modal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:18px}
+.modal-top h2{color:#2563eb;font-size:25px}
+.question{padding:17px 0;border-top:1px solid #e2e8f0}
+.question p{font-weight:bold;line-height:1.6;margin-bottom:12px}
+.option{display:block;margin:9px 0;color:#334155;line-height:1.5}
+.option input{margin-right:8px}
+.answer-text{width:100%;min-height:76px;resize:vertical}
+.result{margin-top:18px;padding:16px;border-radius:12px;background:#eff6ff;line-height:1.7;display:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+footer{background:linear-gradient(110deg,#172554,#312e81,#581c87);color:#cbd5e1;text-align:center;padding:28px}
+@media(max-width:850px){.hero{flex-direction:column;text-align:center}.cards{grid-template-columns:1fr}.test-grid{grid-template-columns:repeat(2,1fr)}h1{font-size:40px}}
+@media(max-width:560px){header{flex-direction:column;gap:16px}nav{justify-content:center}.test-grid{grid-template-columns:1fr}h1{font-size:34px}.modal-content{padding:20px}}
+@media print{header,.hero,.categories,.tests-section,footer,.modal-top .close,.actions{display:none!important}.modal{display:block!important;position:static;background:white;padding:0}.modal-content{max-height:none;overflow:visible;width:100%;padding:0}.question{break-inside:avoid}.print-only{display:block!important}}
+
+/* DIJA knowledge library */
+.library-section{padding:78px 8%;background:#fff}
+.library-head{text-align:center;max-width:780px;margin:0 auto 28px}
+.library-head p{color:#64748b;line-height:1.7}
+.library-tools{display:grid;grid-template-columns:minmax(220px,1fr) 190px 210px;gap:12px;max-width:950px;margin:25px auto}
+.library-tools input,.library-tools select{width:100%;min-width:0}
+.material-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.material-card{background:#f8faff;border:1px solid #e0e7ff;border-radius:15px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.material-meta{font-size:12px;color:#64748b;font-weight:bold}
+.material-card h3{font-size:18px;line-height:1.35}
+.material-card p{color:#475569;line-height:1.65;font-size:14px}
+.material-card details{margin-top:4px}
+.material-card summary{cursor:pointer;color:#2563eb;font-weight:bold;font-size:14px}
+.material-detail{padding-top:12px;color:#334155;font-size:14px;line-height:1.7}
+.material-detail ul{padding-left:20px;margin:8px 0}
+.library-count{text-align:center;color:#64748b;margin:8px 0 20px}
+.empty-library{text-align:center;color:#64748b;padding:30px}
+@media(max-width:850px){.material-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.library-tools{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.material-grid{grid-template-columns:1fr}.library-tools{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">DIJA.</div>
+  <nav><a href="#">Kryefaqja</a><a href="#kerko">Kërko</a><a href="#materialet">Përmbledhje</a><a href="#testet">Testet</a><a href="#rreth">Rreth DIJA-s</a></nav>
+</header>
+<section class="hero">
+  <div class="hero-content">
+    <div class="tag">PLATFORMË PËR TË MËSUAR</div>
+    <h1>Njohuritë e tua, <span>fillojnë këtu.</span></h1>
+    <p>Mirë se vini në DIJA, platformën ku gjeni materiale mësimore, ushtrime dhe teste për t'u përgatitur më mirë.</p>
+    <a href="#testet" class="main-button">Shiko testet →</a>
+  </div>
+  <div class="hero-image"><img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=1000" alt="Ambient studimi me libra"></div>
+</section>
+<section class="categories" id="materialet">
+  <h2>Çfarë mund të gjesh këtu?</h2><p class="subtitle">Burime për të mësuar dhe ushtruar.</p>
+  <div class="cards">
+    <div class="card"><div class="icon">📚</div><h3>Materiale mësimore</h3><p>Materiale dhe përmbledhje për lëndë të ndryshme.</p></div>
+    <div class="card"><div class="icon">🧠</div><h3>Njohuri dhe informacione</h3><p>Shpjegime dhe ushtrime për të forcuar njohuritë.</p></div>
+    <div class="card"><div class="icon">✏️</div><h3>Teste dhe ushtrime</h3><p>Teste që mund t'i plotësosh online ose t'i printosh.</p></div>
+  </div>
+</section>
+
+<section class="library-section" id="kerko">
+  <div class="library-head">
+    <div class="tag">BIBLIOTEKA E DIJA-s</div>
+    <h2>Kërko dhe mëso</h2>
+    <p>Shkruaj një temë, fjalë kyçe ose emrin e lëndës. Gjej përmbledhje të shkurtra, të organizuara sipas klasës dhe lëndës. Kjo bibliotekë përmban materiale orientuese për përsëritje.</p>
+  </div>
+  <div class="library-tools">
+    <input id="materialSearch" type="search" placeholder="🔎 Kërko p.sh. fotosinteza, thyesat, ADN-ja...">
+    <select id="materialGrade"><option value="">Të gjitha klasat</option></select>
+    <select id="materialSubject"><option value="">Të gjitha lëndët</option></select>
+  </div>
+  <p class="library-count" id="materialCount" aria-live="polite"></p>
+  <div class="material-grid" id="materialGrid"></div>
+</section>
+
+<section class="tests-section" id="testet">
+  <div class="tests-heading"><div class="tag">QENDRA E TESTEVE</div><h2>Teste për klasat 6–12</h2><p>Zgjidh klasën dhe lëndën, pastaj hap testin me 9 pyetje nga niveli mesatar deri te ai i avancuar. Testet janë ushtrime orientuese.</p></div>
+  <input id="searchTest" type="search" placeholder="🔍 Kërko lëndë ose test...">
+  <div class="filters">
+    <select id="classFilter"><option value="">Të gjitha klasat</option></select>
+    <select id="subjectFilter"><option value="">Të gjitha lëndët</option></select>
+  </div>
+  <div class="test-grid" id="testGrid"></div>
+</section>
+<div class="modal" id="testModal" role="dialog" aria-modal="true">
+  <div class="modal-content">
+    <div class="modal-top"><div><div class="tag">TEST PRAKTIK • 9 PYETJE</div><h2 id="modalTitle">Testi</h2><p class="muted" id="modalInfo"></p></div><button class="secondary close" onclick="closeTest()">Mbyll</button></div>
+    <div id="questions"></div>
+    <div class="actions"><button onclick="checkAnswers()">Kontrollo përgjigjet</button><button class="light" onclick="printTest()">Printo testin</button><button class="light" onclick="showKey()">Shfaq përgjigjet</button></div>
+    <div class="result" id="result"></div>
+  </div>
+</div>
+<footer id="rreth"><p>© 2026 DIJA. Njohuria është çelësi i së ardhmes.</p></footer>
+<script>
+const subjects = [{"name":"Matematikë","icon":"📐","questions":[["Sa është 25% e numrit 80?",["10","15","20","25"],2,"25% është një e katërta: 80 ÷ 4 = 20."],["Zgjidh: 3x = 27.",["6","8","9","12"],2,"Pjesëtojmë të dy anët me 3: x = 9."],["Sa është sipërfaqja e një trekëndëshi me bazë 10 cm dhe lartësi 6 cm?",["16 cm²","30 cm²","60 cm²","32 cm²"],1,"S = (b × h) / 2 = (10 × 6) / 2 = 30 cm²."],["Një produkt kushton 1200 lekë dhe ka ulje 15%. Sa lekë është ulja?",["120","150","180","200"],2,"15% e 1200 = 0,15 × 1200 = 180 lekë."],["Thjeshto raportin 18 : 24.",["2 : 3","3 : 4","4 : 5","6 : 8"],1,"Pjesëtojmë të dy numrat me 6: 3 : 4."],["Zgjidh ekuacionin: 2(x − 3) = 14.",["4","7","10","11"],2,"2(x − 3) = 14 → x − 3 = 7 → x = 10."],["Një makinë përshkon 180 km për 2,5 orë. Sa është shpejtësia mesatare?",["60 km/h","72 km/h","75 km/h","90 km/h"],1,"v = s/t = 180 ÷ 2,5 = 72 km/h."],["Në një trekëndësh dy kënde janë 48° dhe 67°. Sa është këndi i tretë?",["55°","65°","75°","85°"],1,"Shuma e këndeve është 180°: 180 − 48 − 67 = 65°."],["Zgjidh sistemin: x + y = 11 dhe x − y = 3.",["x=6, y=5","x=7, y=4","x=8, y=3","x=9, y=2"],1,"Duke mbledhur barazimet marrim 2x=14, pra x=7 dhe y=4."]]},{"name":"Gjuhë shqipe","icon":"📖","questions":[["Cila fjalë është mbiemër?",["shkollë","i kujdesshëm","lexon","dje"],1,"'I kujdesshëm' tregon një cilësi dhe është mbiemër."],["Gjej kryefjalën: 'Vajzat përgatitën projektin.'",["përgatitën","projektin","Vajzat","nuk ka"],2,"Kryefjala tregon kush e kryen veprimin: Vajzat."],["Cila fjali është pyetëse?",["Sot kemi mësim.","Sa është ora?","Hape librin.","Sa ditë e bukur!"],1,"Fjalia pyetëse kërkon informacion dhe mbyllet me pikëpyetje."],["Cila është sinonim i fjalës 'i guximshëm'?",["frikacak","trim","i lodhur","i heshtur"],1,"'Trim' ka kuptim të afërt me 'i guximshëm'."],["Në fjalinë 'Ai foli qetësisht', çfarë është fjala 'qetësisht'?",["Emër","Folje","Ndajfolje","Përemër"],2,"'Qetësisht' tregon mënyrën si u krye veprimi, pra është ndajfolje."],["Cila fjali përmban kundrinor të drejtë?",["Dielli perëndoi.","Mira lexoi romanin.","Fëmijët qeshën.","Era fryn."],1,"'Romanin' është kundrinori i drejtë: çfarë lexoi Mira?"],["Cila figurë letrare përdoret te shprehja 'det lotësh'?",["Krahasimi","Metafora","Personifikimi","Epiteti"],1,"'Det lotësh' përdor kuptim të figurshëm për të shprehur shumë lot."],["Cila është fjalia e përbërë me nënrenditje?",["U ngrita dhe hapa dritaren.","E di se do të vijë.","Dielli doli.","Fëmijët luajnë."],1,"Pjesa 'se do të vijë' varet nga fjalia kryesore 'E di'."],["Në një argument bindës, çfarë roli ka prova?",["Zëvendëson temën","Mbështet pretendimin me fakte","E bën tekstin më të gjatë","Përsërit përfundimin"],1,"Provat dhe shembujt e besueshëm mbështesin argumentin kryesor."]]},{"name":"Anglisht","icon":"🌍","questions":[["Choose the correct form: He ___ football every Saturday.",["play","plays","playing","played"],1,"With he/she/it in the Present Simple, add -s: plays."],["Choose the correct past form: We ___ a film yesterday.",["see","saw","seen","seeing"],1,"The past simple of 'see' is 'saw'."],["Complete: I have lived here ___ 2020.",["for","since","during","from"],1,"Use 'since' with a starting point in time."],["Choose the correct comparative: This exercise is ___ than the last one.",["difficult","more difficult","most difficult","the difficult"],1,"For longer adjectives, use 'more' to form the comparative."],["Choose the correct sentence.",["If it rains, we will stay home.","If it will rain, we stay home.","If rains, we stayed home.","If it rain, we will home."],0,"The first conditional uses If + present simple, will + verb."],["Complete: The book ___ by millions of people.",["read","is read","reading","has read"],1,"This is the present simple passive: is + past participle."],["Choose the correct reported speech: She said, “I am tired.”",["She said she is tired yesterday.","She said that she was tired.","She says that I was tired.","She said she tired."],1,"In reported speech, 'am' commonly changes to 'was' after a past reporting verb."],["Choose the correct word: Despite ___ tired, he finished the work.",["be","being","was","to be"],1,"'Despite' is followed by a noun or gerund (-ing form)."],["Which sentence expresses a third conditional?",["If I study, I pass.","If I studied, I would pass.","If I had studied, I would have passed.","If I will study, I pass."],2,"Third conditional: If + past perfect, would have + past participle."]]},{"name":"Biologji","icon":"🧬","questions":[["Cila pjesë e bimës thith kryesisht ujin nga toka?",["Lulja","Gjethet","Rrënja","Fruti"],2,"Rrënjët thithin ujë dhe kripëra minerale."],["Cili organ pompon gjakun në trup?",["Mushkëritë","Zemra","Stomaku","Veshkat"],1,"Zemra pompon gjakun nëpër enët e gjakut."],["Si quhet procesi me të cilin bimët përdorin dritën për të prodhuar lëndë ushqyese?",["Frymëmarrje","Tretje","Fotosintezë","Avullim"],2,"Fotosinteza përdor energjinë e dritës, ujin dhe dioksidin e karbonit."],["Cila strukturë përmban informacionin trashëgues?",["Membrana","ADN-ja","Citoplazma","Muri qelizor"],1,"ADN-ja mbart informacionin gjenetik të organizmave."],["Ku ndodh kryesisht shkëmbimi i gazeve në mushkëri?",["Në trake","Në alveola","Në bronket kryesore","Në diafragmë"],1,"Alveolat kanë mure të holla dhe rrethohen nga kapilarë."],["Cili është roli kryesor i mitokondrive?",["Prodhimi i energjisë për qelizën","Ruajtja e ujit","Prodhimi i klorofilit","Ndarja e kockave"],0,"Mitokondritë prodhojnë pjesën më të madhe të ATP-së në qelizat eukariote."],["Në një zinxhir ushqimor, çfarë tregon shigjeta?",["Drejtimin e rrjedhës së energjisë","Madhësinë e organizmit","Moshën e organizmit","Numrin e qelizave"],0,"Shigjeta tregon kalimin e energjisë nga organizmi që hahet te konsumatori."],["Nëse një tipar recesiv shfaqet vetëm kur individi ka dy alele recesive, cili gjenotip e shfaq?",["AA","Aa","aA","aa"],3,"Tipari recesiv shfaqet te homozigoti recesiv aa."],["Pse biodiversiteti i lartë e ndihmon një ekosistem?",["E bën gjithmonë më të vogël","Rrit mundësinë e qëndrueshmërisë ndaj ndryshimeve","Ndalon çdo ndryshim natyror","Heq marrëdhëniet ushqimore"],1,"Diversiteti i lartë mund të rrisë qëndrueshmërinë dhe aftësinë për t'u përshtatur."]]},{"name":"Histori","icon":"🏛️","questions":[["Në cilin vit shpalli Shqipëria Pavarësinë?",["1912","1920","1939","1944"],0,"Pavarësia e Shqipërisë u shpall më 28 nëntor 1912."],["Në cilin qytet u mbajt Kuvendi i Lezhës?",["Vlora","Lezha","Kruja","Berati"],1,"Kuvendi i Lezhës u mbajt në vitin 1444."],["Cili ishte qëllimi kryesor i Lidhjes së Prizrenit?",["Mbrojtja e trojeve shqiptare","Krijimi i një perandorie","Industrializimi","Shpallja e republikës"],0,"Lidhja e Prizrenit synonte mbrojtjen e trojeve shqiptare."],["Cila periudhë njihet si Rilindja Evropiane?",["Mesjeta e hershme","Rilindja","Revolucioni industrial","Antikiteti"],1,"Rilindja ishte lëvizje kulturore e artistike që nisi në Itali dhe u përhap në Evropë."],["Cili dokument anglez i vitit 1215 kufizoi pushtetin e mbretit?",["Deklarata e Pavarësisë","Magna Carta","Kodi i Hamurabit","Traktati i Versajës"],1,"Magna Carta vendosi kufizime të rëndësishme mbi pushtetin mbretëror."],["Cili ishte një rezultat i rëndësishëm i Revolucionit Industrial?",["U zhduk tregtia","U zgjerua prodhimi me makineri","U ndal urbanizimi","U kthye ekonomia vetëm në bujqësi"],1,"Makineritë dhe fabrikat ndryshuan mënyrën e prodhimit dhe shoqërinë."],["Çfarë synonte Kongresi i Lushnjës më 1920?",["Organizimin dhe forcimin e shtetit shqiptar","Shpalljen e Pavarësisë","Krijimin e Lidhjes së Prizrenit","Ndarjen e Shqipërisë"],0,"Kongresi riorganizoi institucionet dhe riafirmoi pavarësinë e shtetit shqiptar."],["Cili parim lidhet me ndarjen e pushteteve në një shtet demokratik?",["Të gjitha pushtetet në një institucion","Ndarja në legjislativ, ekzekutiv dhe gjyqësor","Mungesa e gjykatave","Qeverisja pa ligje"],1,"Ndarja e pushteteve krijon kontroll dhe ekuilibër mes institucioneve."],["Pse burimet parësore janë të rëndësishme për historianët?",["Sepse janë gjithmonë pa gabime","Sepse japin dëshmi nga koha që studiohet","Sepse zëvendësojnë çdo analizë","Sepse përmbajnë vetëm opinione moderne"],1,"Burimet parësore, si dokumentet dhe dëshmitë e kohës, ndihmojnë në rindërtimin dhe analizimin e së kaluarës."]]},{"name":"Gjeografi","icon":"🌎","questions":[["Cili është oqeani më i madh në Tokë?",["Atlantik","Indian","Paqësor","Arktik"],2,"Oqeani Paqësor është më i madhi."],["Cili është kryeqyteti i Shqipërisë?",["Shkodra","Durrësi","Tirana","Vlora"],2,"Kryeqyteti i Shqipërisë është Tirana."],["Cila vijë imagjinare ndan Tokën në hemisferën veriore dhe jugore?",["Meridiani i Greenwich-it","Ekuatori","Tropiku i Gaforres","Rrethi polar"],1,"Ekuatori ndan Tokën në hemisferën veriore dhe jugore."],["Cili instrument përdoret për të matur temperaturën e ajrit?",["Barometri","Termometri","Anemometri","Higrometri"],1,"Termometri mat temperaturën."],["Çfarë tregon shkalla e një harte?",["Lartësinë e maleve","Raportin mes largësisë në hartë dhe asaj reale","Temperaturën","Drejtimin e erës"],1,"Shkalla tregon sa herë është zvogëluar largësia reale në hartë."],["Cili faktor ndikon shumë në ndryshimin e temperaturës me lartësinë?",["Lartësia mbi nivelin e detit","Ngjyra e tokës","Gjatësia e lumenjve","Numri i qyteteve"],0,"Në përgjithësi, temperatura e ajrit ulet me rritjen e lartësisë."],["Çfarë është dendësia e popullsisë?",["Numri i lindjeve në vit","Numri i banorëve për njësi sipërfaqeje","Sipërfaqja e një shteti","Numri i qyteteve"],1,"Dendësia llogaritet duke pjesëtuar popullsinë me sipërfaqen."],["Pse zonat pranë ekuatorit zakonisht marrin më shumë energji diellore gjatë vitit?",["Rrezet bien më pingul mesatarisht","Janë më larg Diellit","Nuk kanë atmosferë","Toka rrotullohet më ngadalë atje"],0,"Rrezet më të drejtpërdrejta përqendrojnë energjinë në sipërfaqe më të vogël."],["Si mund të ndikojë shpyllëzimi në ciklin e ujit?",["Rrit gjithmonë reshjet","Mund të ulë avullimin nga bimësia dhe të rrisë rrjedhjen sipërfaqësore","Nuk ka asnjë ndikim","Ndalon qarkullimin e ujit në oqeane"],1,"Bimësia ndihmon në avullim dhe mbajtjen e ujit në tokë; humbja e saj ndryshon rrjedhjen dhe lagështinë."]]},{"name":"Fizikë","icon":"⚛️","questions":[["Cila është njësia matëse e forcës në sistemin SI?",["Watt","Joule","Newton","Volt"],2,"Forca matet me njuton (N)."],["Sa është shpejtësia mesatare nëse përshkohen 100 km për 2 orë?",["25 km/h","50 km/h","100 km/h","200 km/h"],1,"v = s/t = 100/2 = 50 km/h."],["Cili material është përcjellës i mirë i elektricitetit?",["Goma","Plastika","Bakri","Druri i thatë"],2,"Bakri është metal dhe përcjell mirë rrymën elektrike."],["Një trup ka masë 2 kg dhe përshpejtim 3 m/s². Sa është forca rezultante?",["5 N","6 N","9 N","12 N"],1,"Sipas ligjit të dytë të Njutonit: F = m × a = 2 × 3 = 6 N."],["Sa punë kryhet kur një forcë 10 N zhvendos një trup 4 m në drejtimin e forcës?",["14 J","20 J","40 J","400 J"],2,"W = F × s = 10 × 4 = 40 J."],["Dy rezistenca 2 Ω dhe 4 Ω lidhen në seri. Sa është rezistenca e përgjithshme?",["2 Ω","4 Ω","6 Ω","8 Ω"],2,"Në lidhje në seri rezistencat mblidhen: 2 + 4 = 6 Ω."],["Një pajisje punon me tension 12 V dhe rrymë 2 A. Sa është fuqia?",["6 W","10 W","14 W","24 W"],3,"P = U × I = 12 × 2 = 24 W."],["Një objekt bie lirshëm nga qetësia. Duke neglizhuar rezistencën e ajrit, si ndryshon shpejtësia e tij?",["Mbetet zero","Rritet me kalimin e kohës","Ulet vazhdimisht","Ndryshon rastësisht"],1,"Graviteti i jep objektit përshpejtim poshtë, ndaj shpejtësia rritet."],["Dy rezistenca 6 Ω dhe 3 Ω lidhen paralel. Sa është rezistenca ekuivalente?",["2 Ω","3 Ω","6 Ω","9 Ω"],0,"1/R = 1/6 + 1/3 = 3/6 = 1/2, prandaj R = 2 Ω."]]},{"name":"Kimi","icon":"🧪","questions":[["Cila është formula kimike e ujit?",["CO₂","H₂O","O₂","NaCl"],1,"Uji përbëhet nga dy atome hidrogjeni dhe një atom oksigjeni."],["Cila grimcë ka ngarkesë elektrike negative?",["Protoni","Neutroni","Elektroni","Bërthama"],2,"Elektroni ka ngarkesë negative."],["Cila nga këto është përzierje?",["Oksigjeni i pastër","Uji i distiluar","Ajri","Ari i pastër"],2,"Ajri është përzierje gazesh."],["Sa atome hidrogjeni ka një molekulë H₂SO₄?",["1","2","4","7"],1,"Indeksi 2 pas H tregon dy atome hidrogjeni."],["Cila vlerë e pH-së tregon një tretësirë acide?",["2","7","9","14"],0,"Vlerat e pH-së më të vogla se 7 tregojnë tretësira acide."],["Çfarë formohet zakonisht nga reaksioni i një acidi me një bazë?",["Kripë dhe ujë","Vetëm oksigjen","Metal dhe hidrogjen","Vetëm ujë i pastër"],0,"Neutralizimi i acidit me bazën jep zakonisht kripë dhe ujë."],["Sa është masa molare e H₂O? (H=1, O=16)",["16 g/mol","17 g/mol","18 g/mol","20 g/mol"],2,"2 × 1 + 16 = 18 g/mol."],["Në reaksionin 2H₂ + O₂ → 2H₂O, sa molekula ujë formohen nga 2 molekula hidrogjeni dhe 1 molekulë oksigjeni?",["1","2","3","4"],1,"Koeficientët tregojnë raportin 2:1:2, pra formohen 2 molekula ujë."],["Nëse 0,5 mol substancë kanë masë 20 g, sa është masa molare?",["10 g/mol","20 g/mol","40 g/mol","50 g/mol"],2,"M = m/n = 20 ÷ 0,5 = 40 g/mol."]]},{"name":"TIK","icon":"💻","questions":[["Cili program përdoret kryesisht për të krijuar dokumente tekstuale?",["Word","Paint","Calculator","Media Player"],0,"Word përdoret për krijimin dhe formatimin e dokumenteve tekstuale."],["Çfarë është një fjalëkalim i sigurt?",["123456","Emri im","Një kombinim i gjatë dhe unik","password"],2,"Fjalëkalimet e gjata dhe unike janë më të vështira për t'u hamendësuar."],["Çfarë bën shfletuesi i internetit?",["Hap faqe web","Rrit memorien RAM","Fik kompjuterin","Ndërron procesorin"],0,"Shfletuesi përdoret për të hapur dhe parë faqe web."],["Cili është funksioni kryesor i sistemit operativ?",["Menaxhon pajisjet dhe programet","Krijon energji elektrike","Zëvendëson internetin","Pastron ekranin fizik"],0,"Sistemi operativ menaxhon burimet e kompjuterit dhe mundëson ekzekutimin e programeve."],["Çfarë paraqet një algoritëm?",["Një pajisje ruajtjeje","Një varg hapash për zgjidhjen e një problemi","Një lloj monitori","Një gjuhë natyrore"],1,"Algoritmi është një grup hapash të renditur për të kryer një detyrë."],["Në programim, çfarë bën kushti if?",["Përsërit gjithmonë kodin","Ekzekuton kod sipas një kushti","Fshin skedarët","Ndryshon ekranin"],1,"If kontrollon një kusht dhe ekzekuton bllokun përkatës kur ai plotësohet."],["Cili format përdoret zakonisht për të shkëmbyer dokumente duke ruajtur pamjen?",[".exe",".pdf",".mp3",".png"],1,"PDF ruan paraqitjen e dokumentit në pajisje të ndryshme."],["Çfarë është autentifikimi me dy faktorë (2FA)?",["Dy emra përdoruesi","Një shtresë shtesë verifikimi përveç fjalëkalimit","Dy kopje të të njëjtit skedar","Një lloj antivirusi"],1,"2FA kërkon një faktor të dytë verifikimi, si kod ose aplikacion autentifikimi."],["Pse është e rëndësishme të përdorim kopje rezervë (backup)?",["Për ta bërë ekranin më të ndritshëm","Për të rikuperuar të dhënat në rast humbjeje ose dëmtimi","Për të rritur shpejtësinë e internetit","Për të hequr nevojën për fjalëkalim"],1,"Kopjet rezervë ndihmojnë në rikthimin e skedarëve nëse origjinalet humbasin."]]},{"name":"Edukim qytetar","icon":"⚖️","questions":[["Cili është një shembull i përgjegjësisë qytetare?",["Respektimi i rregullave","Dëmtimi i pronës publike","Përhapja e lajmeve të rreme","Ndotja e mjedisit"],0,"Respektimi i ligjeve dhe rregullave ndihmon komunitetin."],["Çfarë do të thotë barazi para ligjit?",["Ligji vlen vetëm për disa","Të gjithë trajtohen sipas të njëjtit ligj","Askush nuk ka detyrime","Rregullat varen nga pasuria"],1,"Barazia para ligjit nënkupton trajtim të barabartë nga ligji."],["Cila është mënyrë e mirë për të zgjidhur një mosmarrëveshje?",["Dhuna","Dëgjimi dhe dialogu","Fyerjet","Përjashtimi i tjetrit"],1,"Dialogu dhe dëgjimi ndihmojnë në zgjidhjen paqësore të konflikteve."],["Cili është një shembull i të drejtës së fëmijëve?",["E drejta për arsimim","E drejta për të shkelur ligjin","E drejta për të dëmtuar pronën","E drejta për të diskriminuar"],0,"Arsimimi është një nga të drejtat themelore të fëmijëve."],["Pse është e rëndësishme pjesëmarrja në komunitet?",["Sepse ndihmon në identifikimin dhe zgjidhjen e çështjeve të përbashkëta","Sepse heq të gjitha përgjegjësitë","Sepse zëvendëson ligjet","Sepse vetëm një person vendos"],0,"Pjesëmarrja qytetare ndihmon komunitetin të marrë vendime dhe të përmirësohet."],["Cili institucion ushtron pushtetin legjislativ në Shqipëri?",["Gjykata","Kuvendi","Bashkia","Policia"],1,"Kuvendi i Shqipërisë miraton ligje dhe ushtron funksione parlamentare."],["Çfarë nënkupton pluralizmi në një demokraci?",["Ekzistencën e mendimeve dhe alternativave të ndryshme","Ndalimin e mendimeve të ndryshme","Qeverisjen nga një individ pa kontroll","Mungesën e zgjedhjeve"],0,"Pluralizmi pranon dhe mbron shumëllojshmërinë e ideve dhe organizimeve."],["Pse duhet verifikuar një lajm para se të shpërndahet?",["Për të rritur numrin e postimeve","Për të shmangur përhapjen e informacionit të pasaktë","Sepse çdo lajm online është i vërtetë","Për të mos lexuar burimet"],1,"Kontrollimi i burimeve dhe fakteve ndihmon të mos përhapet dezinformimi."],["Cila zgjidhje është më demokratike kur një grup ka mendime të ndryshme?",["Të heshtet çdo pakicë","Të dëgjohen argumentet dhe të ndiqen rregullat e vendimmarrjes","Të vendosë personi më i zhurmshëm","Të shmanget çdo diskutim"],1,"Vendimmarrja demokratike kërkon dëgjim, argumentim dhe respektim të procedurave."]]}];
+const grades=[6,7,8,9,10,11,12];
+const gradeFilter=document.getElementById("classFilter");
+const subjectFilter=document.getElementById("subjectFilter");
+const search=document.getElementById("searchTest");
+const grid=document.getElementById("testGrid");
+let activeTest=null;
+grades.forEach(g=>gradeFilter.add(new Option("Klasa "+g,String(g))));
+subjects.forEach(s=>subjectFilter.add(new Option(s.name,s.name)));
+function renderTests(){
+ const q=search.value.trim().toLocaleLowerCase("sq");
+ const g=gradeFilter.value, s=subjectFilter.value;
+ grid.innerHTML="";
+ let count=0;
+ grades.forEach(grade=>subjects.forEach(subject=>{
+  const title=`Test ${subject.name} - Klasa ${grade}`;
+  if(g&&g!==String(grade))return;
+  if(s&&s!==subject.name)return;
+  if(q&&!title.toLocaleLowerCase("sq").includes(q))return;
+  count++;
+  const card=document.createElement("article");card.className="test-card";
+  card.innerHTML=`<div class="test-icon">${subject.icon}</div><h3>${title}</h3><p>9 pyetje me vështirësi në rritje • Plotësim online • Printim</p>`;
+  const btn=document.createElement("button");btn.textContent="Hap testin →";
+  btn.addEventListener("click",()=>openTest(grade,subject));
+  card.appendChild(btn);grid.appendChild(card);
+ }));
+ if(!count)grid.innerHTML='<p class="muted">Nuk u gjet asnjë test.</p>';
+}
+function openTest(grade,subject){
+ activeTest={grade,subject};
+ document.getElementById("modalTitle").textContent=`${subject.name} - Klasa ${grade}`;
+ document.getElementById("modalInfo").textContent="9 pyetje: nga niveli mesatar te ai i avancuar. Zgjidh një përgjigje për secilën pyetje.";
+ const box=document.getElementById("questions");box.innerHTML="";
+ subject.questions.forEach((item,i)=>{
+  const section=document.createElement("section");section.className="question";
+  const p=document.createElement("p");p.textContent=`${i+1}. ${item[0]}`;section.appendChild(p);
+  item[1].forEach((option,j)=>{
+   const label=document.createElement("label");label.className="option";
+   const radio=document.createElement("input");radio.type="radio";radio.name="q"+i;radio.value=j;
+   label.append(radio,document.createTextNode(option));section.appendChild(label);
+  });
+  box.appendChild(section);
+ });
+ document.getElementById("result").style.display="none";
+ document.getElementById("testModal").style.display="flex";
+}
+function closeTest(){document.getElementById("testModal").style.display="none"}
+function checkAnswers(){
+ if(!activeTest)return;
+ let score=0,details=[];
+ activeTest.subject.questions.forEach((item,i)=>{
+  const chosen=document.querySelector(`input[name="q${i}"]:checked`);
+  const correct=chosen&&Number(chosen.value)===item[2];
+  if(correct)score++;
+  details.push(`${i+1}. ${correct?"Saktë":"Përgjigjja e saktë: "+item[1][item[2]]} — ${item[3]}`);
+ });
+ const result=document.getElementById("result");
+ result.innerHTML=`<strong>Rezultati: ${score} nga ${activeTest.subject.questions.length}</strong><br>${details.map(x=>x.replaceAll("&","&amp;").replaceAll("<","&lt;")).join("<br>")}`;
+ result.style.display="block";
+}
+function showKey(){
+ if(!activeTest)return;
+ const result=document.getElementById("result");
+ result.innerHTML="<strong>Përgjigjet e sakta:</strong><br>"+activeTest.subject.questions.map((q,i)=>`${i+1}. ${q[1][q[2]]} — ${q[3]}`).join("<br>");
+ result.style.display="block";
+}
+function printTest(){
+ if(!activeTest)return;
+ const title=document.getElementById("modalTitle").textContent;
+ const old=document.title;document.title=title+" - DIJA";
+ window.print();document.title=old;
+}
+search.addEventListener("input",renderTests);
+gradeFilter.addEventListener("change",renderTests);
+subjectFilter.addEventListener("change",renderTests);
+document.getElementById("testModal").addEventListener("click",e=>{if(e.target.id==="testModal")closeTest()});
+
+const learningMaterials = [{"subject":"Matematikë","title":"Numrat natyrorë dhe veprimet","intro":"Numrat natyrorë përdoren për të numëruar dhe renditur. Me ta kryejmë mbledhjen, zbritjen, shumëzimin dhe pjesëtimin.","points":["Mbledhja bashkon sasi; zbritja tregon ndryshimin.","Shumëzimi është mbledhje e përsëritur.","Pjesëtimi shpërndan një sasi në pjesë të barabarta.","Rendi i veprimeve: kllapat, fuqitë, shumëzimi/pjesëtimi, mbledhja/zbritja."],"keywords":"numra veprime mbledhje zbritje shumëzim pjesëtim","grades":[6,7]},{"subject":"Matematikë","title":"Thyesat","intro":"Thyesa paraqet një ose disa pjesë të barabarta të një të tëre. Emëruesi tregon në sa pjesë ndahet e tëra, ndërsa numëruesi sa pjesë merren.","points":["Thyesat e barabarta paraqesin të njëjtën vlerë.","Për mbledhje ose zbritje duhen emërues të përbashkët.","Për shumëzim shumëzohen numëruesit dhe emëruesit.","Për pjesëtim, thyesa e dytë kthehet në të anasjelltën dhe shumëzohet."],"keywords":"thyesa numërues emërues emërues i përbashkët","grades":[6,7,8]},{"subject":"Matematikë","title":"Përqindja","intro":"Përqindja tregon një pjesë për çdo 100. Shenja % do të thotë 'për qind'. Për ta kthyer përqindjen në numër dhjetor, pjesëtojmë me 100.","points":["25% = 25/100 = 0,25.","Për të gjetur 20% të 150, llogarisim 0,20 × 150 = 30.","Përqindjet përdoren në ulje çmimesh, statistika dhe interesa.","Rritja dhe ulja në përqindje llogariten mbi vlerën bazë."],"keywords":"përqindje përqind ulje rritje","grades":[7,8,9]},{"subject":"Matematikë","title":"Ekuacionet me një të panjohur","intro":"Ekuacioni është barazi që përmban një ose më shumë të panjohura. Zgjidhja është vlera që e bën barazinë të vërtetë.","points":["Kryejmë të njëjtin veprim në të dy anët e barazimit.","Për 3x = 18, pjesëtojmë me 3 dhe marrim x = 6.","Për x + 5 = 12, zbresim 5 dhe marrim x = 7.","Në fund kontrollojmë zgjidhjen duke e zëvendësuar në ekuacion."],"keywords":"ekuacion x e panjohur barazi zgjidhje","grades":[7,8,9,10]},{"subject":"Matematikë","title":"Sipërfaqja dhe perimetri","intro":"Perimetri është gjatësia e vijës që kufizon figurën. Sipërfaqja mat madhësinë e pjesës së rrafshit që zë figura.","points":["Drejtkëndëshi: P = 2(a+b), S = a×b.","Katrori: P = 4a, S = a².","Trekëndëshi: S = (b×h)/2.","Njësitë e perimetrit janë njësi gjatësie; të sipërfaqes janë njësi katrore."],"keywords":"gjeometri sipërfaqe perimetër katror drejtkëndësh trekëndësh","grades":[6,7,8,9]},{"subject":"Gjuhë shqipe","title":"Pjesët e ligjëratës","intro":"Fjalët ndahen në pjesë ligjërate sipas kuptimit dhe funksionit që kanë në fjali. Disa emërtojnë, disa tregojnë veprim, cilësi ose rrethana.","points":["Emri emërton njerëz, sende, vende dhe dukuri.","Mbiemri tregon cilësi të emrit.","Folja tregon veprim ose gjendje.","Përemri zëvendëson emrin; ndajfolja tregon rrethanë si mënyra, koha ose vendi."],"keywords":"emër mbiemër folje përemër ndajfolje gramatikë","grades":[6,7,8]},{"subject":"Gjuhë shqipe","title":"Kryefjala dhe kallëzuesi","intro":"Kryefjala tregon për kë ose për çfarë flitet në fjali. Kallëzuesi tregon çfarë thuhet për kryefjalën dhe zakonisht shprehet me folje.","points":["Pyetja 'kush?' ose 'çfarë?' ndihmon për të gjetur kryefjalën.","Pyetja 'çfarë bën?' ndihmon për të gjetur kallëzuesin foljor.","Shembull: 'Nxënësit lexojnë.' Kryefjala: nxënësit; kallëzuesi: lexojnë.","Kryefjala mund të jetë e shprehur ose e nënkuptuar."],"keywords":"kryefjalë kallëzues fjali sintaksë","grades":[6,7,8,9]},{"subject":"Gjuhë shqipe","title":"Fjalia e thjeshtë dhe e përbërë","intro":"Fjalia e thjeshtë ka një bërthamë kallëzuesore, ndërsa fjalia e përbërë ka dy ose më shumë pjesë kallëzuesore.","points":["Fjali e thjeshtë: 'Dielli ndriçon.'","Fjali e përbërë bashkërenditëse: 'Dielli doli dhe zogjtë kënduan.'","Fjali e përbërë nënrenditëse: 'E di se do të vijë.'","Lidhëzat ndihmojnë në lidhjen dhe kuptimin e pjesëve."],"keywords":"fjali e thjeshtë fjali e përbërë bashkërenditje nënrenditje","grades":[7,8,9,10]},{"subject":"Gjuhë shqipe","title":"Teksti argumentues","intro":"Teksti argumentues paraqet një mendim ose qëndrim dhe përpiqet ta mbështesë atë me arsye e prova.","points":["Hyrja paraqet temën dhe qëndrimin.","Zhvillimi sjell argumente, shembuj dhe fakte.","Përfundimi përmbledh idenë kryesore.","Argumenti i mirë lidhet me temën dhe mbështetet në prova të besueshme."],"keywords":"tekst argumentues argument prova ese mendim","grades":[8,9,10,11,12]},{"subject":"Anglisht","title":"Present Simple","intro":"Present Simple përdoret për zakone, rutina, fakte të përgjithshme dhe gjendje të qëndrueshme.","points":["Me I/you/we/they përdoret forma bazë e foljes.","Me he/she/it zakonisht shtohet -s ose -es.","Mohorja: do not/don't; does not/doesn't.","Pyetja: Do/Does + kryefjala + folja bazë?"],"keywords":"english present simple anglisht folje kohë","grades":[6,7,8]},{"subject":"Anglisht","title":"Past Simple","intro":"Past Simple përdoret për veprime të përfunduara në të kaluarën, shpesh me shprehje si yesterday, last week ose in 2020.","points":["Foljet e rregullta zakonisht marrin -ed.","Foljet e parregullta kanë forma të veçanta, p.sh. go–went.","Mohorja përdor didn't + foljen bazë.","Pyetja formohet me Did + kryefjala + foljen bazë."],"keywords":"english past simple e shkuara irregular verbs","grades":[7,8,9]},{"subject":"Anglisht","title":"Present Perfect","intro":"Present Perfect lidh një përvojë ose veprim të kaluar me të tashmen. Formohet me have/has dhe pjesoren e foljes.","points":["I/you/we/they have; he/she/it has.","Shembull: 'I have finished my homework.'","Since tregon pikën e fillimit; for tregon kohëzgjatjen.","Shpesh përdoret për përvoja pa treguar kohën e saktë."],"keywords":"english present perfect have has since for","grades":[9,10,11,12]},{"subject":"Anglisht","title":"First Conditional","intro":"First Conditional shpreh një situatë të mundshme në të ardhmen dhe pasojën e saj.","points":["Struktura e zakonshme: If + Present Simple, will + folja bazë.","Shembull: 'If it rains, we will stay home.'","Në pjesën me if zakonisht nuk përdoret will.","Mund të ndërrohet rendi i dy pjesëve pa ndryshuar kuptimin kryesor."],"keywords":"english first conditional kushtor","grades":[8,9,10]},{"subject":"Biologji","title":"Qeliza","intro":"Qeliza është njësia bazë strukturore dhe funksionale e organizmave të gjallë. Disa organizma përbëhen nga një qelizë, të tjerë nga shumë qeliza.","points":["Membrana qelizore rregullon kalimin e lëndëve.","Citoplazma është mjedisi ku ndodhen strukturat qelizore.","Bërthama e qelizave eukariote përmban pjesën më të madhe të ADN-së.","Qelizat bimore kanë mur qelizor dhe zakonisht kloroplaste."],"keywords":"qelizë membranë bërthamë citoplazmë biologji","grades":[7,8,9]},{"subject":"Biologji","title":"Fotosinteza","intro":"Fotosinteza është procesi me të cilin bimët e gjelbra përdorin energjinë e dritës për të prodhuar lëndë organike nga uji dhe dioksidi i karbonit.","points":["Ndodh kryesisht në kloroplaste, ku gjendet klorofili.","Drita siguron energjinë e nevojshme për procesin.","Si produkte kryesore formohen glukoza dhe oksigjeni.","Fotosinteza ndihmon në furnizimin e ekosistemeve me lëndë organike dhe oksigjen."],"keywords":"fotosintezë bimë klorofil dritë glukozë","grades":[7,8,9]},{"subject":"Biologji","title":"Sistemi i qarkullimit të gjakut","intro":"Sistemi i qarkullimit transporton gjakun, oksigjenin, lëndët ushqyese dhe mbetjet nëpër trup. Zemra vepron si pompë.","points":["Zemra ka katër dhoma: dy atriume dhe dy barkushe.","Arteriet e largojnë gjakun nga zemra; venat e kthejnë drejt saj.","Kapilarët mundësojnë shkëmbimin e gazeve dhe lëndëve me indet.","Qarkullimi pulmonar lidh zemrën me mushkëritë; ai sistemik me pjesën tjetër të trupit."],"keywords":"zemër gjak arterie vena kapilarë qarkullim","grades":[8,9,10]},{"subject":"Biologji","title":"ADN-ja dhe trashëgimia","intro":"ADN-ja është molekula që ruan informacionin gjenetik. Gjenet janë segmente të ADN-së që ndikojnë në tipare dhe funksione biologjike.","points":["ADN-ja përbëhet nga dy vargje të përdredhura në formë spiraleje të dyfishtë.","Bazat azotike çiftëzohen A me T dhe C me G.","Kromozomet përmbajnë ADN dhe proteina.","Tiparet ndikohen nga gjenet dhe, në shumë raste, edhe nga mjedisi."],"keywords":"ADN gjen gjenetik trashëgimi kromozom","grades":[9,10,11,12]},{"subject":"Histori","title":"Ilirët","intro":"Ilirët ishin popullsi të lashta që jetonin në pjesë të Ballkanit perëndimor. Njohuritë për ta vijnë nga burime arkeologjike dhe autorë antikë.","points":["Ilirët përbëheshin nga grupe dhe fise të ndryshme.","Ekonomia përfshinte bujqësinë, blegtorinë, zejtari dhe tregtinë.","Qendrat e fortifikuara dhe vendbanimet dëshmojnë organizimin e tyre.","Studimi i ilirëve kërkon krahasimin e burimeve arkeologjike dhe të shkruara."],"keywords":"ilirë iliria antikitet histori","grades":[6,7,8]},{"subject":"Histori","title":"Skënderbeu dhe qëndresa shqiptare","intro":"Gjergj Kastrioti Skënderbeu ishte udhëheqës i shekullit XV. Ai u bë figurë qendrore e qëndresës së disa principatave shqiptare ndaj zgjerimit osman.","points":["Më 1444 u mbajt Kuvendi i Lezhës.","Kuvendi synonte bashkërendimin e forcave të princërve.","Qëndresa përfshiu aleanca, diplomaci dhe përballje ushtarake.","Burimet historike duhen lexuar duke marrë parasysh kohën dhe autorin."],"keywords":"Skënderbeu Kastrioti Kuvendi i Lezhës 1444","grades":[7,8,9]},{"subject":"Histori","title":"Shpallja e Pavarësisë së Shqipërisë","intro":"Më 28 nëntor 1912, në Vlorë u shpall Pavarësia e Shqipërisë. Ngjarja ndodhi në kushtet e Luftërave Ballkanike dhe dobësimit të Perandorisë Osmane.","points":["Ismail Qemali ishte një nga figurat kryesore të shpalljes.","U ngrit flamuri dhe u formua qeveria e përkohshme.","Shpallja ishte rezultat i përpjekjeve të gjata kombëtare dhe rrethanave ndërkombëtare.","Njohja ndërkombëtare dhe përcaktimi i kufijve vijuan në proces të ndërlikuar."],"keywords":"pavarësia Shqipëri Vlorë 1912 Ismail Qemali","grades":[8,9,10]},{"subject":"Histori","title":"Revolucioni Industrial","intro":"Revolucioni Industrial ishte procesi i kalimit gradual nga prodhimi kryesisht artizanal e bujqësor drejt prodhimit me makineri dhe fabrika.","points":["Filloi në Britani në shekullin XVIII dhe u përhap në vende të tjera.","Makineritë rritën prodhimin dhe ndryshuan transportin.","U rrit urbanizimi dhe numri i punëtorëve industrialë.","Procesi solli zhvillim ekonomik, por edhe probleme sociale e mjedisore."],"keywords":"revolucion industrial fabrika makineri histori","grades":[8,9,10,11]},{"subject":"Gjeografi","title":"Sistemi Diellor","intro":"Sistemi Diellor përbëhet nga Dielli dhe trupat qiellorë që lidhen me të nga graviteti, përfshirë planetët, satelitët, asteroidët dhe kometat.","points":["Dielli është yll dhe burimi kryesor i energjisë për Tokën.","Tetë planetët lëvizin rreth Diellit në orbita.","Toka është planeti i tretë nga Dielli.","Rrotullimi i Tokës shkakton ditën dhe natën; lëvizja rreth Diellit, së bashku me pjerrësinë e boshtit, lidhet me stinët."],"keywords":"sistemi diellor diell planetë tokë hapësirë","grades":[6,7,8]},{"subject":"Gjeografi","title":"Harta dhe shkalla","intro":"Harta është paraqitje e zvogëluar e sipërfaqes së Tokës ose e një pjese të saj. Shkalla tregon raportin midis largësisë në hartë dhe largësisë reale.","points":["Shkalla numerike mund të shprehet si 1:100 000.","Në këtë shembull, 1 cm në hartë përfaqëson 100 000 cm në terren.","Legjenda shpjegon simbolet e përdorura.","Orientimi zakonisht tregon drejtimin e veriut."],"keywords":"hartë shkallë legjendë orientim gjeografi","grades":[6,7,8]},{"subject":"Gjeografi","title":"Klima dhe moti","intro":"Moti përshkruan gjendjen e atmosferës në një vend dhe kohë të caktuar. Klima përshkruan modelet mesatare të motit për një periudhë të gjatë.","points":["Elementet e motit përfshijnë temperaturën, reshjet, erën, lagështinë dhe trysninë.","Klima ndikohet nga gjerësia gjeografike, lartësia, relievi dhe largësia nga deti.","Parashikimi i motit përdor matje dhe modele atmosferike.","Një ditë e ftohtë nuk e ndryshon vetvetiu klimën e një rajoni."],"keywords":"klimë mot atmosferë temperaturë reshje","grades":[7,8,9]},{"subject":"Gjeografi","title":"Popullsia dhe dendësia","intro":"Popullsia është numri i njerëzve që jetojnë në një territor. Dendësia e popullsisë tregon numrin mesatar të banorëve për njësi sipërfaqeje.","points":["Dendësia = numri i banorëve ÷ sipërfaqja.","Migrimi është lëvizja e njerëzve nga një vend në tjetrin.","Rritja natyrore lidhet me diferencën midis lindjeve dhe vdekjeve.","Shpërndarja e popullsisë ndikohet nga kushtet natyrore, ekonomike dhe shoqërore."],"keywords":"popullsi dendësi migrim lindje vdekje","grades":[8,9,10]},{"subject":"Fizikë","title":"Madhësitë fizike dhe njësitë SI","intro":"Madhësitë fizike janë veti që maten. Sistemi Ndërkombëtar i Njësive (SI) siguron njësi të përbashkëta për matje dhe krahasime.","points":["Gjatësia matet me metër (m).","Masa matet me kilogram (kg).","Koha matet me sekondë (s).","Temperatura termodinamike matet me kelvin (K); forca me njuton (N)."],"keywords":"fizikë njësi SI metër kilogram sekondë madhësi","grades":[7,8,9]},{"subject":"Fizikë","title":"Shpejtësia","intro":"Shpejtësia mesatare tregon sa largësi përshkon një trup në një njësi kohe. Formula është v = s/t.","points":["v është shpejtësia, s largësia dhe t koha.","Nëse përshkohen 100 km për 2 orë, v = 50 km/h.","Njësitë e zakonshme janë m/s dhe km/h.","Shpejtësia mesatare nuk tregon domosdoshmërisht shpejtësinë në çdo çast."],"keywords":"shpejtësi largësi kohë formulë v s t","grades":[7,8,9]},{"subject":"Fizikë","title":"Ligji i dytë i Njutonit","intro":"Ligji i dytë i Njutonit lidh forcën rezultante, masën dhe përshpejtimin e një trupi. Në formën bazë shkruhet F = m·a.","points":["F matet në njuton (N), m në kilogram (kg), a në m/s².","Për të njëjtën masë, forcë më e madhe jep përshpejtim më të madh.","Për të njëjtën forcë, masë më e madhe jep përshpejtim më të vogël.","Ligji zbatohet në korniza reference inerciale."],"keywords":"Njuton forcë masë përshpejtim F ma","grades":[9,10,11]},{"subject":"Fizikë","title":"Energjia dhe puna","intro":"Puna mekanike kryhet kur një forcë shkakton zhvendosje. Kur forca është në drejtimin e zhvendosjes, W = F·s.","points":["Puna matet në xhaul (J).","Energjia është aftësia për të kryer punë ose për të shkaktuar ndryshim.","Energjia kinetike lidhet me lëvizjen; energjia potenciale me pozicionin ose gjendjen.","Energjia ruhet: ajo mund të shndërrohet nga një formë në tjetrën."],"keywords":"punë energji xhaul kinetike potenciale","grades":[9,10,11,12]},{"subject":"Kimi","title":"Atomi dhe grimcat nënatomike","intro":"Atomi është njësia më e vogël e një elementi që ruan vetitë kimike të tij. Ai përbëhet nga bërthama dhe elektronet përreth saj.","points":["Protonet kanë ngarkesë pozitive; neutronet nuk kanë ngarkesë.","Elektronet kanë ngarkesë negative.","Numri atomik është numri i protoneve në bërthamë.","Atomet e të njëjtit element kanë të njëjtin numër protonesh."],"keywords":"atom proton neutron elektron numër atomik","grades":[8,9,10]},{"subject":"Kimi","title":"Elementet dhe përbërjet","intro":"Elementi kimik përbëhet nga atome me të njëjtin numër protonesh. Përbërja kimike formohet kur atome të elementeve të ndryshme lidhen në raporte të caktuara.","points":["Oksigjeni (O) dhe hekuri (Fe) janë elemente.","Uji (H₂O) është përbërje me hidrogjen dhe oksigjen.","Simbolet kimike janë shkurtime ndërkombëtare të elementeve.","Formula tregon llojin dhe numrin relativ të atomeve."],"keywords":"element përbërje formulë simbol kimik","grades":[8,9,10]},{"subject":"Kimi","title":"Acidet, bazat dhe pH","intro":"Acidet dhe bazat janë grupe substancash me veti të ndryshme. Shkalla e pH-së përdoret për të përshkruar aciditetin ose bazicitetin e tretësirave ujore.","points":["Në shkallën e zakonshme, pH më i vogël se 7 është acid.","pH rreth 7 është neutral në kushte standarde.","pH më i madh se 7 është bazik.","Reaksioni i neutralizimit midis acidit dhe bazës jep zakonisht kripë dhe ujë."],"keywords":"acid bazë pH neutralizim tretësirë","grades":[9,10,11]},{"subject":"Kimi","title":"Reaksionet kimike","intro":"Në reaksion kimik, substancat fillestare shndërrohen në substanca të reja. Atomet riorganizohen, por në një sistem të mbyllur ruhet masa.","points":["Reaktantët janë substancat fillestare; produktet janë substancat e formuara.","Ekuacionet kimike paraqesin reaksionet me formula dhe koeficientë.","Ekuacioni barazohet duke pasur numër të njëjtë atomesh të çdo elementi në të dy anët.","Shenja të mundshme të reaksionit janë çlirimi i gazit, ndryshimi i ngjyrës ose formimi i precipitatit."],"keywords":"reaksion kimik reaktant produkt barazim ekuacion","grades":[9,10,11,12]},{"subject":"TIK","title":"Pajisjet dhe programet kompjuterike","intro":"Kompjuteri përbëhet nga pajisje fizike (hardware) dhe programe (software). Të dyja janë të nevojshme për funksionimin e tij.","points":["Procesori (CPU) përpunon udhëzimet.","RAM ruan përkohësisht të dhënat që përdoren gjatë punës.","SSD/HDD ruan skedarët edhe kur kompjuteri fiket.","Sistemi operativ menaxhon pajisjet dhe programet."],"keywords":"hardware software CPU RAM SSD HDD sistem operativ","grades":[6,7,8]},{"subject":"TIK","title":"Interneti dhe shfletuesit","intro":"Interneti është rrjet global që lidh pajisje dhe rrjete. Shfletuesi është program që përdoret për të hapur faqe dhe shërbime web.","points":["Adresa URL identifikon një burim në internet.","Motori i kërkimit ndihmon të gjenden faqe sipas fjalëve kyçe.","HTTPS enkripton lidhjen midis shfletuesit dhe faqes, por nuk garanton se çdo përmbajtje është e vërtetë.","Kontrollo autorin, datën dhe burimet e informacionit."],"keywords":"internet web URL shfletues kërkim HTTPS","grades":[6,7,8,9]},{"subject":"TIK","title":"Algoritmet dhe programimi","intro":"Algoritmi është një grup hapash të qartë dhe të renditur për të zgjidhur një problem. Programimi shndërron algoritmin në udhëzime që kompjuteri mund t'i ekzekutojë.","points":["Hyrja është informacioni që merr programi; dalja është rezultati.","Variabla ruan një vlerë që mund të përdoret ose ndryshohet.","Kushti if lejon zgjedhjen e veprimit sipas një kushti.","Cikli përsërit një grup udhëzimesh."],"keywords":"algoritëm programim variabël if cikël kod","grades":[7,8,9,10]},{"subject":"TIK","title":"Siguria dhe privatësia në internet","intro":"Siguria digjitale përfshin mbrojtjen e pajisjeve, llogarive dhe të dhënave personale. Sjellja e kujdesshme ul rrezikun e mashtrimeve dhe humbjes së të dhënave.","points":["Përdor fjalëkalime të gjata dhe të ndryshme për llogari të ndryshme.","Aktivizo verifikimin me dy hapa kur ofrohet.","Mos hap bashkëngjitje ose lidhje të dyshimta.","Mos publiko të dhëna personale dhe kontrollo cilësimet e privatësisë."],"keywords":"siguri internet privatësi fjalëkalim phishing 2FA","grades":[7,8,9,10,11,12]},{"subject":"Edukim qytetar","title":"Të drejtat dhe përgjegjësitë","intro":"Të drejtat u japin njerëzve liri dhe mbrojtje, ndërsa përgjegjësitë kërkojnë respektimin e të drejtave të të tjerëve dhe të rregullave të përbashkëta.","points":["E drejta për arsimim është një e drejtë themelore e fëmijëve.","Barazia para ligjit nënkupton se ligji zbatohet pa diskriminim.","Liria e shprehjes shoqërohet me përgjegjësi dhe respekt për të tjerët.","Institucionet kanë detyrimin të mbrojnë të drejtat sipas ligjit."],"keywords":"të drejta përgjegjësi barazi ligj qytetar","grades":[6,7,8,9]},{"subject":"Edukim qytetar","title":"Demokracia dhe zgjedhjet","intro":"Demokracia është formë qeverisjeje ku qytetarët marrin pjesë drejtpërdrejt ose nëpërmjet përfaqësuesve në vendimmarrje.","points":["Zgjedhjet mundësojnë zgjedhjen e përfaqësuesve.","Pluralizmi pranon mendime dhe alternativa të ndryshme.","Sundimi i ligjit kërkon që edhe institucionet të veprojnë sipas ligjit.","Pjesëmarrja qytetare përfshin informimin, diskutimin dhe angazhimin në komunitet."],"keywords":"demokraci zgjedhje pluralizëm ligj përfaqësues","grades":[8,9,10,11,12]},{"subject":"Edukim qytetar","title":"Burimet dhe verifikimi i informacionit","intro":"Informacioni duhet vlerësuar para se të besohet ose shpërndahet. Verifikimi ndihmon të dallohen faktet, opinionet dhe pretendimet e pambështetura.","points":["Kontrollo kush e ka publikuar informacionin.","Kërko datën dhe burimin origjinal.","Krahaso pretendimin me disa burime të besueshme e të pavarura.","Fotot dhe titujt mund të nxjerrin një ngjarje jashtë kontekstit."],"keywords":"media informacion burime verifikim lajme të rreme","grades":[7,8,9,10,11,12]},{"subject":"Edukim qytetar","title":"Mjedisi dhe zhvillimi i qëndrueshëm","intro":"Zhvillimi i qëndrueshëm synon të plotësojë nevojat e sotme pa cenuar mundësitë e brezave të ardhshëm.","points":["Përdorimi me kujdes i ujit dhe energjisë ul humbjet e burimeve.","Riciklimi ndihmon në uljen e mbetjeve dhe kursimin e materialeve.","Biodiversiteti është shumëllojshmëria e jetës në Tokë.","Vendimet mjedisore kërkojnë bashkëpunim të individëve, komuniteteve dhe institucioneve."],"keywords":"mjedis qëndrueshmëri riciklim biodiversitet energji","grades":[7,8,9,10,11,12]}];
+const materialSearch = document.getElementById("materialSearch");
+const materialGrade = document.getElementById("materialGrade");
+const materialSubject = document.getElementById("materialSubject");
+const materialGrid = document.getElementById("materialGrid");
+const materialCount = document.getElementById("materialCount");
+const materialSubjects = [...new Set(learningMaterials.map(m => m.subject))];
+
+grades.forEach(g => materialGrade.add(new Option("Klasa " + g, String(g))));
+materialSubjects.forEach(s => materialSubject.add(new Option(s, s)));
+
+function renderMaterials(){
+  const term = materialSearch.value.trim().toLocaleLowerCase("sq");
+  const grade = materialGrade.value;
+  const subject = materialSubject.value;
+  const found = learningMaterials.filter(m => {
+    const text = (m.title + " " + m.subject + " " + m.intro + " " + m.keywords + " " + m.points.join(" ")).toLocaleLowerCase("sq");
+    return (!term || text.includes(term)) &&
+           (!grade || m.grades.includes(Number(grade))) &&
+           (!subject || m.subject === subject);
+  });
+  materialCount.textContent = found.length + " përmbledhje u gjetën";
+  materialGrid.innerHTML = "";
+  if(!found.length){
+    materialGrid.innerHTML = '<p class="empty-library">Nuk u gjet material. Provo një fjalë tjetër ose hiq filtrat.</p>';
+    return;
+  }
+  found.forEach(m => {
+    const card = document.createElement("article");
+    card.className = "material-card";
+    const meta = document.createElement("div");
+    meta.className = "material-meta";
+    meta.textContent = m.subject + " • Klasat " + m.grades.join(", ");
+    const heading = document.createElement("h3");
+    heading.textContent = m.title;
+    const intro = document.createElement("p");
+    intro.textContent = m.intro;
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "Lexo përmbledhjen e plotë";
+    const body = document.createElement("div");
+    body.className = "material-detail";
+    const list = document.createElement("ul");
+    m.points.forEach(point => {
+      const li = document.createElement("li");
+      li.textContent = point;
+      list.appendChild(li);
+    });
+    const note = document.createElement("p");
+    note.textContent = "Shënim: material orientues për përsëritje. Krahasoje me librin dhe shënimet e mësuesit.";
+    body.append(list, note);
+    details.append(summary, body);
+    card.append(meta, heading, intro, details);
+    materialGrid.appendChild(card);
+  });
+}
+materialSearch.addEventListener("input", renderMaterials);
+materialGrade.addEventListener("change", renderMaterials);
+materialSubject.addEventListener("change", renderMaterials);
+renderMaterials();
+
+renderTests();
+</script>
+</body>
+</html>
